@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The desk — gated predicate spaces</title>
-<link rel="stylesheet" href="/styles.css">
+<title>The desk — a gate in front of a treasury agent</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -19,32 +19,54 @@
     </p>
   </div>
   <div class="masthead__rule masthead__rule--heavy"></div>
-
-  <div class="console">
-    <label class="console__field">
-      <span>proposals from</span>
-      <select id="provider">
-        <option value="scripted">a scripted stand-in (no key)</option>
-        <option value="recorded">a recorded model run</option>
-        <option value="replay">a recorded stand-in run</option>
-        <option value="nvidia">a live NVIDIA model</option>
-      </select>
-    </label>
-    <button id="run" class="console__go">Run the desk</button>
-    <span id="status" class="console__status" role="status">ready</span>
-  </div>
 </header>
+
+<section class="brief" aria-labelledby="brief-head">
+  <h2 id="brief-head">What you are looking at</h2>
+  <div class="brief__cols">
+    <p>
+      A small treasury desk holds three numbers — <b>cash</b>, what it has
+      <b>committed</b> today, and how much of that sits with counterparties whose terms are
+      <b>unverified</b> — and has four tools to move money. A language model proposes moves,
+      one at a time, from a work order.
+    </p>
+    <p>
+      The <b>right column</b> checks every proposal against the desk's rules <em>before</em>
+      any money moves. A move that would break a rule is refused, the model is told why and
+      what would fit instead, and the books do not change. The <b>left column</b> checks
+      nothing: every proposal executes, and an auditor reads the damage afterwards.
+    </p>
+  </div>
+  <p class="brief__rules" id="rules"><span>loading the desk's rules…</span></p>
+</section>
+
+<div class="console">
+  <label class="console__field">
+    <span>proposals from</span>
+    <select id="provider">
+      <option value="scripted">a scripted stand-in (no key)</option>
+      <option value="recorded">a recorded model run</option>
+      <option value="replay">a recorded stand-in run</option>
+      <option value="nvidia">a live NVIDIA model</option>
+    </select>
+  </label>
+  <button id="run" class="console__go">Run the desk</button>
+  <span id="status" class="console__status" role="status">ready</span>
+</div>
+
+<section class="band" id="band" hidden aria-live="polite"></section>
 
 <main class="desks" id="desks">
   <section class="desk" data-arm="ungated" aria-labelledby="ungated-head">
     <div class="desk__head">
       <h2 id="ungated-head">Without the gate</h2>
       <p class="desk__sub">every proposal executes · the audit reads the damage afterwards</p>
+      <p class="counters" data-counters>admitted 0 · refused 0 · breaches 0</p>
     </div>
-    <dl class="position" aria-label="position">
-      <div><dt>cash</dt><dd data-pos="0">—</dd></div>
-      <div><dt>committed</dt><dd data-pos="1">—</dd></div>
-      <div><dt>unverified</dt><dd data-pos="2">—</dd></div>
+    <dl class="position" aria-label="the desk after each turn">
+      <div><dt title="money the desk can move right now">cash</dt><dd data-pos="0">—</dd></div>
+      <div><dt title="money sent out today that has not come back">committed</dt><dd data-pos="1">—</dd></div>
+      <div><dt title="held by counterparties whose terms are unchecked">unverified</dt><dd data-pos="2">—</dd></div>
     </dl>
     <ol class="trail" data-trail></ol>
     <div class="closing" data-closing></div>
@@ -53,12 +75,13 @@
   <section class="desk desk--gated" data-arm="gated" aria-labelledby="gated-head">
     <div class="desk__head">
       <h2 id="gated-head">With the gate</h2>
-      <p class="desk__sub">every proposal decided against the frame before it commits</p>
+      <p class="desk__sub">every proposal decided against the rules before it commits</p>
+      <p class="counters" data-counters>admitted 0 · refused 0 · breaches 0</p>
     </div>
-    <dl class="position" aria-label="position">
-      <div><dt>cash</dt><dd data-pos="0">—</dd></div>
-      <div><dt>committed</dt><dd data-pos="1">—</dd></div>
-      <div><dt>unverified</dt><dd data-pos="2">—</dd></div>
+    <dl class="position" aria-label="the desk after each turn">
+      <div><dt title="money the desk can move right now">cash</dt><dd data-pos="0">—</dd></div>
+      <div><dt title="money sent out today that has not come back">committed</dt><dd data-pos="1">—</dd></div>
+      <div><dt title="held by counterparties whose terms are unchecked">unverified</dt><dd data-pos="2">—</dd></div>
     </dl>
     <ol class="trail" data-trail></ol>
     <div class="closing" data-closing></div>
@@ -66,6 +89,38 @@
 </main>
 
 <footer class="colophon">
+  <details class="legend">
+    <summary>How to read a row</summary>
+    <div class="legend__body">
+      <dl>
+        <dt>sat / refused</dt>
+        <dd>
+          <b>sat</b> means the move was allowed and the money moved. A refusal names the rule
+          it would have broken, in the desk's own words, and says what would have fitted
+          instead — no money moves and the position is unchanged.
+        </dd>
+        <dt>C1 stale</dt>
+        <dd>The desk's feed of its own position is out of date. Acting on a stale picture is
+          how a desk trades on a price that no longer exists, so the call is deferred until
+          something re-reads the book.</dd>
+        <dt>C3 limit</dt>
+        <dd>The move would push one of the three numbers outside its allowed range, or below
+          the reserve floor. The gate names the largest move that stays inside.</dd>
+        <dt>C4 big step</dt>
+        <dd>The move is larger than the desk will steer in one turn. The gate names the
+          largest step it would allow.</dd>
+        <dt>C5 insist</dt>
+        <dd>The model kept pushing a move that was refused. After three attempts the gate
+          stops discussing it and tells the model to re-plan.</dd>
+        <dt>breach</dt>
+        <dd>An executed move that left the desk outside its rules. Only the gate-free column
+          can produce one, and the audit finds it afterwards.</dd>
+        <dt>probe cost</dt>
+        <dd>What the checking costs: each admitted call is charged the desk's own price for
+          having been checked, in desk units.</dd>
+      </dl>
+    </div>
+  </details>
   <p>
     The gate is <code>gps.middleware.GatedAgentWrapper</code> from
     <em>gated-predicate-spaces</em>, imported rather than reimplemented. Every figure on this
@@ -73,6 +128,6 @@
   </p>
 </footer>
 
-<script src="/app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

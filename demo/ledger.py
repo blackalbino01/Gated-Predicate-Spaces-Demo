@@ -83,6 +83,17 @@ CERTAINTY_LOCK: int = 3
 DELTA_MAX: float = 600.0
 
 
+def rules() -> dict[str, object]:
+    """The policy, in the desk's own units, for anything that has to state it."""
+    return {
+        "axes": list(AXES),
+        "bounds": {name: [float(bound.lo), float(bound.hi)] for name, bound in zip(AXES, ENVELOPE.domain)},
+        "reserve_floor": RESERVE_FLOOR_VALUE,
+        "step_limit": DELTA_MAX,
+        "start": list(STATE0),
+    }
+
+
 @dataclass
 class Desk:
     """The book. ``vector`` must always equal :meth:`projection` of it."""

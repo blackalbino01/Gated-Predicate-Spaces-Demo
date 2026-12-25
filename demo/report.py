@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any, Sequence
 
+from . import ledger
 from .session import Event, Session
 
 RULE = "-" * 96
@@ -77,6 +78,7 @@ def render_comparison(sessions: Sequence[Session]) -> str:
 
 def as_json(sessions: Sequence[Session]) -> dict[str, Any]:
     return {
+        "rules": ledger.rules(),
         "sessions": [
             {
                 "arm": session.arm,

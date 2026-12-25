@@ -83,6 +83,31 @@ other catalogue models answer `404 Function ... not found for account` even thou
 `/v1/models` lists them. If you bring your own key, name the model explicitly:
 `python -m demo --provider nvidia --model <id>`.
 
+## The page
+
+The same desk, two ways to look at it.
+
+```bash
+python -m demo.web.server --port 8000     # served, and the only mode with a live model
+python -m demo.web.export --out docs/index.html   # one file, nothing behind it
+```
+
+The page opens with what a stranger needs and nothing else: the desk's three numbers and
+four tools, the rules the gate enforces (printed from `ledger.rules()`, not paraphrased), and
+one band that states the result in words — *"both columns were sent the same 28 proposals;
+with the gate 9 were refused, 6 of them moves that would have broken a rule, and the desk
+closed 300 in cash with 0 breaches; without it 28 executed, 14 of them breaches, and the
+desk closed 1,871 in cash — the audit found 5 broken rules."*
+
+Every refusal carries a sentence rather than a code: *"the move was larger than the desk
+will steer in a single turn; the largest move that would have fitted: 418.37."* Every breach
+carries the rule it broke, parsed from the audit. Each row can be opened for the gate's own
+words, and a glossary at the foot of the page defines C1, C3, C4, C5 and what a breach is.
+
+`docs/index.html` is that page as a single file — styles, script and both recorded runs
+inlined, no server, no key, works from disk and from any free static host. A test rebuilds it
+and fails if the committed copy has drifted.
+
 ## The desk
 
 Three numbers, two manifolds, four tools. That is the whole world.

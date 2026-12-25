@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import pathlib
 import threading
 import urllib.error
 import urllib.request
@@ -11,6 +12,8 @@ from http.server import ThreadingHTTPServer
 import pytest
 
 from demo.web.server import Handler
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture()
@@ -56,7 +59,10 @@ def test_the_page_is_served(server):
     assert status == 200
     text = body.decode()
     assert "The&nbsp;Desk" in text
-    assert "/app.js" in text and "/styles.css" in text
+    # Relative paths: the same page has to work served and as a file on a static host.
+    assert "app.js" in text and "styles.css" in text
+    assert "What you are looking at" in text
+    assert "How to read a row" in text
 
 
 def test_a_run_returns_both_arms(server):
@@ -82,3 +88,22 @@ def test_the_static_server_does_not_walk_out_of_its_directory(server):
     assert status == 404
     status, _ = _get(f"{server}/%2e%2e/demo/ledger.py")
     assert status == 404
+
+
+def test_the_single_file_is_current(tmp_path):
+    """`docs/index.html` is what a static host serves; it must not lag the code."""
+    from demo.web import export
+
+    built = export.build(tmp_path / "index.html").read_text(encoding="utf-8")
+    committed = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert built == committed, "run: python -m demo.web.export --out docs/index.html"
+
+
+def test_the_single_file_needs_no_server(tmp_path):
+    from demo.web import export
+
+    built = export.build(tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "window.__RUNS__" in built
+    assert '"recorded"' in built and '"scripted"' in built
+    assert "<style>" in built and "<script>" in built
+    assert "src=\"app.js\"" not in built

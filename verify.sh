@@ -119,6 +119,23 @@ PYEOF
 )
 
 echo
+echo "== the single file matches the code"
+built=$($PY - <<'PYEOF'
+import pathlib, tempfile
+from demo.web import export
+
+with tempfile.TemporaryDirectory() as tmp:
+    print(export.build(pathlib.Path(tmp) / "index.html").read_text())
+PYEOF
+)
+if [ "$built" = "$(cat docs/index.html)" ]; then
+    state=current
+else
+    state="stale — run python -m demo.web.export --out docs/index.html"
+fi
+check "docs/index.html" current "$state"
+
+echo
 echo "== the README quotes what the code produces"
 check "README table rows" "4" "$( $PY - <<'PY'
 from pathlib import Path
