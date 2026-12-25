@@ -634,18 +634,22 @@ body {
           instead — no money moves and the position is unchanged.
         </dd>
         <dt>C1 stale</dt>
-        <dd>The desk's feed of its own position is out of date. Acting on a stale picture is
-          how a desk trades on a price that no longer exists, so the call is deferred until
-          something re-reads the book.</dd>
+        <dd><em>Temporal alignment.</em> The snapshot of the desk is older than the desk's
+          staleness limit. Acting on it is trading on a price that no longer exists, so the
+          call is deferred until something re-reads the book.</dd>
         <dt>C3 limit</dt>
-        <dd>The move would push one of the three numbers outside its allowed range, or below
-          the reserve floor. The gate names the largest move that stays inside.</dd>
-        <dt>C4 big step</dt>
-        <dd>The move is larger than the desk will steer in one turn. The gate names the
-          largest step it would allow.</dd>
-        <dt>C5 insist</dt>
-        <dd>The model kept pushing a move that was refused. After three attempts the gate
-          stops discussing it and tells the model to re-plan.</dd>
+        <dd><em>Manifold preservation.</em> The move would put the desk outside its envelope,
+          or below the reserve floor. The gate names the largest move that stays inside.</dd>
+        <dt>C4 cost</dt>
+        <dd><em>Bounded simulation cost.</em> Checking a move costs the desk something, and
+          this probe costs more than the ceiling allows. Here the cost grows with the size of
+          the move, so C4 usually reads as "too big a step" — but the condition is about the
+          price of knowing, not the money.</dd>
+        <dt>C5 atomicity</dt>
+        <dd><em>Atomicity.</em> A probe that has stopped being informative is no longer
+          permitted: the act has become an assertion rather than a question. In this desk that
+          is the point where the same intent has been refused three times, and the gate stops
+          discussing it to ask for a re-plan.</dd>
         <dt>breach</dt>
         <dd>An executed move that left the desk outside its rules. Only the gate-free column
           can produce one, and the audit finds it afterwards.</dd>
