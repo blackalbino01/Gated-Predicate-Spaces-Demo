@@ -23,6 +23,7 @@ from ..providers.scripted import default_plan
 STATIC = Path(__file__).resolve().parent / "static"
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_TRANSCRIPT = ROOT / "transcripts" / "scripted-ledger.jsonl"
+MODEL_TRANSCRIPT = ROOT / "transcripts" / "nvidia-nemotron.jsonl"
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -79,6 +80,8 @@ def build_provider(name: str) -> Any:
         return NVIDIAProvider()
     if name == "replay":
         return ReplayProvider(DEFAULT_TRANSCRIPT)
+    if name == "recorded":
+        return ReplayProvider(MODEL_TRANSCRIPT)
     desk = ledger.build_desk()
     verified = {party: bool(account["verified"]) for party, account in desk.counterparties.items()}
     return ScriptedProvider(default_plan(), verified=verified)
@@ -140,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
         provider = (query.get("provider") or ["scripted"])[0]
         arm = (query.get("arm") or ["both"])[0]
         blind = int((query.get("blind_after") or ["3"])[0])
-        if provider not in {"scripted", "replay", "nvidia"}:
+        if provider not in {"scripted", "replay", "recorded", "nvidia"}:
             self._json(400, {"error": f"unknown provider {provider!r}"})
             return
         if arm not in {"gated", "ungated", "both"}:

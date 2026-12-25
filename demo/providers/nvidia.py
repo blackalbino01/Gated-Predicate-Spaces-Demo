@@ -27,7 +27,7 @@ class NVIDIAProvider:
     model: str = DEFAULT_MODEL
     base_url: str = DEFAULT_BASE_URL
     temperature: float = 0.0
-    max_tokens: int = 512
+    max_tokens: int = 1024
     timeout: float = 90.0
     retries: int = 2
     api_key: str = ""

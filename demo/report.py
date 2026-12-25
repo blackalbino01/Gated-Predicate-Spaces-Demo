@@ -24,8 +24,9 @@ def render_event(event: Event) -> str:
     else:
         verdict = "—      "
     tail = event.mode or ""
-    if event.suggested is not None:
-        tail += " -> no affordable step" if event.suggested <= 0 else f" -> try <= {event.suggested:.1f}"
+    step = event.suggested_amount if event.suggested_amount is not None else event.suggested
+    if step is not None:
+        tail += " -> no affordable step" if step <= 0 else f" -> try <= {step:.1f}"
     line = f"{head:<62} {verdict} {tail:<28} {_state(event.state_after)}"
     return line.rstrip()
 
@@ -93,6 +94,7 @@ def as_json(sessions: Sequence[Session]) -> dict[str, Any]:
                         "directive": event.directive,
                         "epsilon": event.epsilon,
                         "suggested": event.suggested,
+                        "suggested_amount": event.suggested_amount,
                         "state_before": list(event.state_before),
                         "state_after": list(event.state_after),
                         "tokens": event.tokens,

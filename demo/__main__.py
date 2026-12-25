@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TRANSCRIPT = ROOT / "transcripts" / "scripted-ledger.jsonl"
 
 
-def build_provider(kind: str, transcript: Path) -> object:
+def build_provider(kind: str, transcript: Path, model: str | None = None) -> object:
     if kind == "scripted":
         # The stand-in is told which counterparties the desk has already checked, the
         # same thing a model learns from a tool result. Without it the policy asks to
@@ -32,7 +32,7 @@ def build_provider(kind: str, transcript: Path) -> object:
     if kind == "replay":
         return ReplayProvider(transcript)
     if kind == "nvidia":
-        return NVIDIAProvider()
+        return NVIDIAProvider() if model is None else NVIDIAProvider(model=model)
     raise SystemExit(f"unknown provider {kind!r}")
 
 
@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         default=3,
         help="stale the sensor once, before the proposal that follows this many admitted actions (0 disables)",
     )
+    parser.add_argument("--model", default=None, help="model id for --provider nvidia")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--quiet", action="store_true", help="totals only")
     args = parser.parse_args(argv)
@@ -57,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     sessions = []
     try:
         for arm in arms:
-            provider = build_provider(args.provider, args.transcript)
+            provider = build_provider(args.provider, args.transcript, args.model)
             sessions.append(
                 session_module.run_session(provider, arm=arm, blind_after_admission=blind_after)
             )

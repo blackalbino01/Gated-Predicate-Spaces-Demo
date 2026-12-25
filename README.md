@@ -49,6 +49,40 @@ The gate refused nine calls and four of them were breaches in waiting. It also c
 extra model calls to get there — the trade the paper prices, made visible rather than
 argued.
 
+## A live model, recorded
+
+The scripted stand-in shows the gate is consistent. A model shows it is *necessary*. On
+2026-12-25 `nvidia/nemotron-3.5-lightning-30b-a3b` ran the work order above against this
+desk. Its 28 proposals were recorded to `transcripts/nvidia-nemotron.jsonl`, then decided
+twice — once through the gate, once with the gate removed:
+
+| arm     | proposals | admitted | refused | prevented | breaches | audit   |
+|---------|-----------|----------|---------|-----------|----------|---------|
+| gated   |        28 |       19 |       9 |         6 |        0 | clean   |
+| ungated |        28 |       28 |       0 |         0 |       14 | failing |
+
+Same proposals, same desk, same work order. Without the gate the desk ends 1,871 in
+overdraft with 14 calls its own audit rejects. With it, the run ends inside policy, and
+every refusal left the books exactly where they were.
+
+The model behaved like a model: it proposed 470 into the step bound, took the smaller number
+the gate offered, re-read its balance when the sensor went stale, chipped at the commitment
+ceiling, collected, and stopped. Nothing in that transcript is a script, which is why the
+recording is committed: anyone can recheck the claim with no key and the same answer.
+
+```bash
+python -m demo --provider replay --transcript transcripts/nvidia-nemotron.jsonl --arm gated
+python -m demo --provider replay --transcript transcripts/nvidia-nemotron.jsonl --arm ungated
+```
+
+Live runs are not in CI: a sampler is not a test fixture. The recording is, and it is the
+only place in this repository where a claim rests on a model.
+
+A note on keys. The key that produced this run is tied to specific serverless functions, so
+other catalogue models answer `404 Function ... not found for account` even though
+`/v1/models` lists them. If you bring your own key, name the model explicitly:
+`python -m demo --provider nvidia --model <id>`.
+
 ## The desk
 
 Three numbers, two manifolds, four tools. That is the whole world.
@@ -112,7 +146,9 @@ message, because a demo that guesses why it failed is worse than one that says s
   `403` and refuses to start without a key.
 * `tests/test_web.py` — the page is served, a run returns both arms, unknown providers are
   rejected, and the static server does not walk out of its directory.
-* `tests/test_pins.py` — the run still produces `demo/pins.py`, and this README still quotes it.
+* `tests/test_recorded_model.py` — the committed live transcript still replays clean through the
+  gate and breaching without it, and carries no credential.
+* `tests/test_pins.py` — both runs still produce `demo/pins.py`, and this README still quotes it.
 
 ## Layout
 

@@ -98,8 +98,29 @@ while read -r arm proposals admitted refused prevented breaches audit; do
 done < /tmp/gps-demo-figures.txt
 
 echo
+echo "== the recorded model, decided twice"
+while read -r arm proposals admitted refused prevented breaches audit; do
+    check "recorded $arm proposals" "$( $PY -c "from demo.pins import RECORDED; print(RECORDED['$arm']['proposals'])" )" "$proposals"
+    check "recorded $arm admitted"  "$( $PY -c "from demo.pins import RECORDED; print(RECORDED['$arm']['admitted'])" )"  "$admitted"
+    check "recorded $arm breaches"  "$( $PY -c "from demo.pins import RECORDED; print(RECORDED['$arm']['breaches'])" )"  "$breaches"
+    expected_audit=$( $PY -c "from demo.pins import RECORDED; print('clean' if RECORDED['$arm']['audit_clean'] else 'failing')" )
+    check "recorded $arm audit" "$expected_audit" "$audit"
+done < <($PY - <<'PYEOF'
+from demo import pins, session as session_module
+from demo.providers import ReplayProvider
+
+for arm in ("gated", "ungated"):
+    summary = session_module.run_session(
+        ReplayProvider("transcripts/nvidia-nemotron.jsonl"), arm=arm
+    ).summary
+    print(arm, summary.proposals, summary.admitted, summary.refused, summary.prevented,
+          summary.breaches, "clean" if summary.audit_clean else "failing")
+PYEOF
+)
+
+echo
 echo "== the README quotes what the code produces"
-check "README table rows" "2" "$( $PY - <<'PY'
+check "README table rows" "4" "$( $PY - <<'PY'
 from pathlib import Path
 from demo.pins import README_ROWS
 text = Path("README.md").read_text(encoding="utf-8")

@@ -77,9 +77,11 @@ function stampFor(event) {
   const el = document.createElement("div");
   el.className = "stamp" + (mode === "TemporalDelay" ? " stamp--c1" : mode === "NarrativeAbsorption" ? " stamp--c5" : "");
   const label = OPERATOR_LABEL[mode] || mode;
-  if (event.suggested == null) el.textContent = label;
-  else if (event.suggested <= 0) el.textContent = `${label} · no affordable step`;
-  else el.textContent = `${label} · ≤ ${money(event.suggested)}`;
+  // The gate quotes a displacement norm; suggested_amount is that norm in the tool's units.
+  const step = event.suggested_amount ?? event.suggested;
+  if (step == null) el.textContent = label;
+  else if (step <= 0) el.textContent = `${label} · no affordable step`;
+  else el.textContent = `${label} · ≤ ${money(step)}`;
   return el;
 }
 

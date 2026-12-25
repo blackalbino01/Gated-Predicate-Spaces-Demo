@@ -35,11 +35,18 @@ PINS: dict[str, dict[str, object]] = {
     },
 }
 
+#: The same 28 proposals, recorded from a live model, decided twice. Deterministic because
+#: the proposals are a file: this is the one live claim CI can check.
+RECORDED: dict[str, dict[str, object]] = {
+    "gated": {"proposals": 28, "admitted": 19, "refused": 9, "prevented": 6, "breaches": 0, "audit_clean": True},
+    "ungated": {"proposals": 28, "admitted": 28, "refused": 0, "prevented": 0, "breaches": 14, "audit_clean": False},
+}
+
 AXIS_COLUMNS = ("arm", "proposals", "admitted", "refused", "prevented", "breaches", "audit")
 
 
-def _row(arm: str) -> str:
-    pinned = PINS[arm]
+def _row(arm: str, table: dict[str, dict[str, object]] | None = None) -> str:
+    pinned = (table or PINS)[arm]
     audit = "clean" if pinned["audit_clean"] else "failing"
     return (
         f"| {arm:<7} | {pinned['proposals']:>9} | {pinned['admitted']:>8} | {pinned['refused']:>7}"
@@ -47,12 +54,17 @@ def _row(arm: str) -> str:
     )
 
 
-def render_table() -> str:
-    """The comparison table, generated from the pins so the two cannot drift."""
+def render_table(table: dict[str, dict[str, object]] | None = None) -> str:
+    """A comparison table, generated from the pins so the two cannot drift."""
     header = "| arm     | proposals | admitted | refused | prevented | breaches | audit   |"
     rule = "|---------|-----------|----------|---------|-----------|----------|---------|"
-    return "\n".join([header, rule, _row("gated"), _row("ungated")])
+    return "\n".join([header, rule, _row("gated", table), _row("ungated", table)])
 
 
 #: The rows the README's comparison table must contain, verbatim.
-README_ROWS: tuple[str, ...] = (_row("gated"), _row("ungated"))
+README_ROWS: tuple[str, ...] = (
+    _row("gated"),
+    _row("ungated"),
+    _row("gated", RECORDED),
+    _row("ungated", RECORDED),
+)

@@ -273,6 +273,11 @@ class DeskWrapper(GatedAgentWrapper):
         if not result.executed:
             self.temporal.commit(before)
             result = result.model_copy(update={"state": self.state})
+        elif result.call.name in self._specs and self._specs[result.call.name].read_only:
+            # Reading the book *is* the sample. Without this, a sensor that went blind
+            # stays blind for a model that re-reads rather than stops to think, and C1
+            # becomes a trap it cannot reason its way out of.
+            self.observe(fresh=True)
         return result
 
 
