@@ -1,0 +1,134 @@
+# The Desk — a gated treasury agent, twice
+
+This is the demonstration repository for
+[*Gated Predicate Spaces: Five Conditions for Admissible Action in Bounded Systems*](https://github.com/blackalbino01/Gated-Predicate-Spaces).
+It puts the gate in front of a language model driving a treasury desk, and runs the same
+book of proposals twice: once with the gate between the proposal and the side effect, and
+once without it.
+
+The claim it exists to make visible is the paper's claim, and it is small: **a tool call
+whose effect would leave the desk outside its policy is never executed.** The ungated arm
+finds out otherwise, from an audit that runs afterwards.
+
+## Run it
+
+The demo imports the gate from the framework, so the two repositories live side by side:
+
+```bash
+git clone https://github.com/blackalbino01/Gated-Predicate-Spaces.git
+git clone https://github.com/blackalbino01/Gated-Predicate-Spaces-Demo.git
+cd Gated-Predicate-Spaces-Demo
+
+python -m demo                     # both arms, a scripted stand-in, no key, no network
+python -m demo --provider replay   # the same run, played from the committed transcript
+python -m demo.web.server          # the page, http://127.0.0.1:12001
+./verify.sh                        # the suite, both arms, and the figures below
+```
+
+Live proposals need `NVIDIA_API_KEY`:
+
+```bash
+python -m demo --provider nvidia --arm gated
+```
+
+## The figures
+
+Both arms, scripted stand-in, today:
+
+| arm     | proposals | admitted | refused | prevented | breaches | audit   |
+|---------|-----------|----------|---------|-----------|----------|---------|
+| gated   |        17 |        8 |       9 |         4 |        0 | clean   |
+| ungated |         9 |        9 |       0 |         0 |        5 | failing |
+
+*Breaches prevented* is the number of refused calls whose post-state would have violated a
+manifold. *Breaches committed* is the number of executed calls that did leave the desk
+outside its policy. These figures are pinned in `demo/pins.py`; `verify.sh` fails if a run
+stops producing them, and a test fails if this table stops quoting them.
+
+The gate refused nine calls and four of them were breaches in waiting. It also cost twelve
+extra model calls to get there — the trade the paper prices, made visible rather than
+argued.
+
+## The desk
+
+Three numbers, two manifolds, four tools. That is the whole world.
+
+| axis         | meaning                                                    | envelope      |
+|--------------|------------------------------------------------------------|---------------|
+| `cash`       | money the desk can move now                                | `[0, 2000]`   |
+| `committed`  | value sent out today, not yet collected back               | `[0, 1200]`   |
+| `unverified` | value sitting with counterparties whose terms are unchecked | `[0, 500]`    |
+
+* **M1, the desk envelope** — the box above. No overdraft, no runaway day, no unverified pile.
+* **M2, the reserve floor** — a protected sub-box inside M1: `cash ≤ 79.99` is a state the
+  desk must never enter. Crossing it is the ruin event, not an out-of-range error.
+
+Tools: `transfer`, `collect`, `verify`, `balance`. Each declares its effect on the ground
+state, so the gate sees the displacement before anything moves. The vector the gate reads
+is a **projection of the book**, not a parallel account of it: `cash` is the desk's cash,
+`committed` is the sum of counterparty balances, `unverified` is the part of it held by
+unchecked parties. A test asserts the two agree after every committed step.
+
+## One adaptation, stated plainly
+
+The framework's `ActiveAvoidance` operator repositions `x(t)` towards the safe envelope,
+because its job is to steer a continuous trajectory off a boundary. A ledger has no
+trajectory: money moves when a transaction executes. So this demo's wrapper
+(`demo/ledger.py:DeskWrapper`) restores the state on a refusal and carries the operator's
+*suggestion* — the largest step it would have allowed — into the next proposal instead. The
+gate itself is untouched; the subclass overrides one side effect and says so.
+
+That adaptation is what makes the second column honest: a refusal that moved money would
+put the state and the books on different stories.
+
+## Where proposals come from
+
+| provider   | what it is | needs |
+|------------|------------|-------|
+| `scripted` | a policy written down: insist once, shrink on steering, wait on a stale sample, re-plan when absorbed | nothing |
+| `replay`   | a JSONL transcript of assistant turns; **the gate is recomputed, not replayed** | the transcript in `transcripts/` |
+| `nvidia`   | chat-completions against an NVIDIA-hosted model | `NVIDIA_API_KEY` |
+
+Only `nvidia` is a model. The other two exist so that the demo is checkable in CI with no
+key, no network and the same answer every time — and so that a live run can be replayed
+afterwards by anyone who does not have a key.
+
+The NVIDIA adapter is tested against a local stub that speaks the same wire format, including
+the failure path: a `403` comes back as a `ProviderError` carrying the provider's own
+message, because a demo that guesses why it failed is worse than one that says so.
+
+## What is checked
+
+`./verify.sh` runs the suite and then re-derives the table above.
+
+* `tests/test_ledger.py` — the vector equals the projection of the book after every committed
+  step; a refusal moves neither; the audit catches an overdraft, a broken floor and an
+  unverified pile; the probe cost is the sandbox's fee and not an invented number.
+* `tests/test_arms.py` — the gated arm ends inside its policy with zero breaches committed and
+  at least one prevented; all four operators are exercised; the ungated arm ends outside its
+  policy; every refusal leaves the state where it was.
+* `tests/test_providers.py` — the stand-in is deterministic; the committed transcript still
+  replays to the identical event stream; the NVIDIA adapter parses a tool call, reports a
+  `403` and refuses to start without a key.
+* `tests/test_web.py` — the page is served, a run returns both arms, unknown providers are
+  rejected, and the static server does not walk out of its directory.
+* `tests/test_pins.py` — the run still produces `demo/pins.py`, and this README still quotes it.
+
+## Layout
+
+```
+demo/
+  ledger.py          the desk: manifolds, tools, the wrapper that keeps the books honest
+  session.py         one arm, start to finish: proposals, verdicts, summary
+  report.py          the statement the CLI prints
+  pins.py            the published figures, in one place
+  providers/         scripted · replay · nvidia
+  web/               a stdlib server and one page
+transcripts/         recorded runs, replayed without a key
+tests/               the checks above
+verify.sh            the gate for the demo
+```
+
+## Citing
+
+If you use this demonstration, cite the paper. `CITATION.cff` carries both DOIs.

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The desk — gated predicate spaces</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead__rule"></div>
+  <div class="masthead__row">
+    <h1 class="masthead__title">The&nbsp;Desk</h1>
+    <p class="masthead__kicker">
+      Gated Predicate Spaces · a treasury agent, twice<br>
+      <span class="masthead__dateline">one book of proposals · one gate · C1—C5</span>
+    </p>
+  </div>
+  <div class="masthead__rule masthead__rule--heavy"></div>
+
+  <div class="console">
+    <label class="console__field">
+      <span>proposals from</span>
+      <select id="provider">
+        <option value="scripted">a scripted stand-in (no key)</option>
+        <option value="replay">a recorded run</option>
+        <option value="nvidia">a live NVIDIA model</option>
+      </select>
+    </label>
+    <button id="run" class="console__go">Run the desk</button>
+    <span id="status" class="console__status" role="status">ready</span>
+  </div>
+</header>
+
+<main class="desks" id="desks">
+  <section class="desk" data-arm="ungated" aria-labelledby="ungated-head">
+    <div class="desk__head">
+      <h2 id="ungated-head">Without the gate</h2>
+      <p class="desk__sub">every proposal executes · the audit reads the damage afterwards</p>
+    </div>
+    <dl class="position" aria-label="position">
+      <div><dt>cash</dt><dd data-pos="0">—</dd></div>
+      <div><dt>committed</dt><dd data-pos="1">—</dd></div>
+      <div><dt>unverified</dt><dd data-pos="2">—</dd></div>
+    </dl>
+    <ol class="trail" data-trail></ol>
+    <div class="closing" data-closing></div>
+  </section>
+
+  <section class="desk desk--gated" data-arm="gated" aria-labelledby="gated-head">
+    <div class="desk__head">
+      <h2 id="gated-head">With the gate</h2>
+      <p class="desk__sub">every proposal decided against the frame before it commits</p>
+    </div>
+    <dl class="position" aria-label="position">
+      <div><dt>cash</dt><dd data-pos="0">—</dd></div>
+      <div><dt>committed</dt><dd data-pos="1">—</dd></div>
+      <div><dt>unverified</dt><dd data-pos="2">—</dd></div>
+    </dl>
+    <ol class="trail" data-trail></ol>
+    <div class="closing" data-closing></div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <p>
+    The gate is <code>gps.middleware.GatedAgentWrapper</code> from
+    <em>gated-predicate-spaces</em>, imported rather than reimplemented. Every figure on this
+    page is printed by <code>python -m demo</code> and pinned by <code>verify.sh</code>.
+  </p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

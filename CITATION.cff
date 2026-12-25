@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this demonstration, cite the paper it demonstrates."
+title: "The Desk: a gated treasury agent, twice"
+abstract: >-
+  A demonstration repository for the Gated Predicate Spaces specification. Two
+  arms run the same book of proposals against a treasury desk: one with the
+  deductive gate between the proposal and the side effect, one without. The gated
+  arm never executes a call whose effect would leave the desk outside its
+  declared policy; the ungated arm finds out from an audit afterwards. Proposals
+  may come from a scripted stand-in, a recorded transcript, or a live model, and
+  the gate is recomputed from the transcript in every case.
+type: software
+authors:
+  - family-names: Auwal
+    given-names: Hussaini Muhammad
+license: MIT
+doi: 10.5281/zenodo.25619182
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25619182
+    description: Concept DOI of the Gated Predicate Spaces record
+  - type: doi
+    value: 10.5281/zenodo.25619183
+    description: Version DOI of the archived paper and framework
+  - type: doi
+    value: 10.5281/zenodo.25619185
+    description: Version DOI of the archived experiments this demo draws on
+references:
+  - type: software
+    title: "Gated Predicate Spaces: Five Conditions for Admissible Action in Bounded Systems"
+    authors:
+      - family-names: Auwal
+        given-names: Hussaini Muhammad
+    repository-code: https://github.com/blackalbino01/Gated-Predicate-Spaces
+    doi: 10.5281/zenodo.25619182

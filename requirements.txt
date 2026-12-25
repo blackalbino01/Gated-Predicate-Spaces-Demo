@@ -1,0 +1,3 @@
+# The demo borrows the gate, so it needs the framework's dependencies and no others.
+z3-solver>=4.12,<5
+pydantic>=2.6
