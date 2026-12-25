@@ -1,3 +1,0 @@
-# Static hosting: the page is one self-contained file, so there is nothing to build.
-[build]
-  publish = "docs"
