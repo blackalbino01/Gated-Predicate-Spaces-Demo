@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import threading
 import traceback
 import webbrowser
@@ -168,7 +169,7 @@ def serve(host: str = "0.0.0.0", port: int = 12001, open_browser: bool = False) 
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="demo.web.server", description="Serve the gated desk demo.")
-    parser.add_argument("--port", type=int, default=12001)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "12001")))
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()

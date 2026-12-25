@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import field
 import time
 import urllib.error
 import urllib.request
@@ -24,7 +25,8 @@ DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 @dataclass
 class NVIDIAProvider:
-    model: str = DEFAULT_MODEL
+    # A deployment names the model in the environment so the code needs no edit.
+    model: str = field(default_factory=lambda: os.environ.get("NVIDIA_MODEL", DEFAULT_MODEL))
     base_url: str = DEFAULT_BASE_URL
     temperature: float = 0.0
     max_tokens: int = 1024

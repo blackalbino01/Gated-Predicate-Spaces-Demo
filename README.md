@@ -10,6 +10,14 @@ The claim it exists to make visible is the paper's claim, and it is small: **a t
 whose effect would leave the desk outside its policy is never executed.** The ungated arm
 finds out otherwise, from an audit that runs afterwards.
 
+<p align="center">
+  <img src="docs/desk.png" alt="The desk, mid-run. Left: without the gate, a transfer is marked BREACH with 'committed would be 1270.00; the desk allows 0.00 to 1200.00'. Right: with the gate, the same transfer was refused, 'C4 · TOO BIG A STEP · UP TO 418.37', with the sentence 'the move was larger than the desk will steer in a single turn. The largest move that would have fitted: 418.37.' A band above both columns reads: both columns were sent the same 28 proposals; with the gate 9 were refused and the desk closed 300.00 in cash with 0 breaches; without it 28 executed, 14 of them breaches, and the desk closed -1,871.00 in cash.">
+</p>
+
+<p align="center"><em>The desk in the middle of the recorded model run, one frame: the same
+proposal refused on the right and breaching on the left. Play it at
+<a href="docs/index.html">docs/index.html</a> — one file, no server.</em></p>
+
 ## Run it
 
 The demo imports the gate from the framework, so the two repositories live side by side:
@@ -108,6 +116,37 @@ words, and a glossary at the foot of the page defines C1, C3, C4, C5 and what a 
 inlined, no server, no key, works from disk and from any free static host. A test rebuilds it
 and fails if the committed copy has drifted.
 
+## Hosting it
+
+The page is one self-contained file, so the cheapest home is a static host — but a static
+host has no Python, so it cannot run a model. Two honest options:
+
+| what you want | where | cost | live model |
+|---|---|---|---|
+| a link to share | GitHub Pages, Netlify or Vercel serving `docs/` | free | no — recorded runs only |
+| a link *and* a key you can plug in | Render, from this repo's `Dockerfile` | free tier, sleeps when idle | yes, `NVIDIA_API_KEY` |
+
+**Static, thirty seconds.** Drag `docs/index.html` onto
+[app.netlify.com/drop](https://app.netlify.com/drop). Or connect the repository: `netlify.toml`
+already sets `publish = "docs"`, and `vercel.json` pins the same output directory for Vercel.
+For GitHub Pages: Settings → Pages → Deploy from a branch → `main`, folder `/docs`. Pages on a
+private repository needs a paid plan, so either make the repository public or use one of the
+other two.
+
+**With a live model.** Render → New → Blueprint → this repository. `render.yaml` builds the
+`Dockerfile`, which installs the gate from the framework repository at a pinned commit rather
+than vendoring it, then serves the page on `$PORT`. Add `NVIDIA_API_KEY` (and optionally
+`NVIDIA_MODEL`) in the dashboard: the "live NVIDIA model" option starts working, and without
+the key it returns a clear error while both recorded runs still play.
+
+**Locally**, with your key, no hosting at all:
+
+```bash
+NVIDIA_API_KEY=... python -m demo.web.server --port 8000
+```
+
+Whichever you choose, `docs/index.html` and the transcripts are the same bytes CI checks.
+
 ## The desk
 
 Three numbers, two manifolds, four tools. That is the whole world.
@@ -174,6 +213,8 @@ message, because a demo that guesses why it failed is worse than one that says s
 * `tests/test_recorded_model.py` — the committed live transcript still replays clean through the
   gate and breaching without it, and carries no credential.
 * `tests/test_pins.py` — both runs still produce `demo/pins.py`, and this README still quotes it.
+* `tests/test_web.py` — the served page serves the same numbers, and `docs/index.html` is
+  rebuilt and compared, so the file a static host would serve cannot lag the code.
 
 ## Layout
 

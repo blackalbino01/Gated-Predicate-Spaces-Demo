@@ -1,0 +1,14 @@
+# One-click deploy: Render reads this, builds the Dockerfile, and asks for the key.
+# Free plan sleeps after fifteen minutes idle; the page wakes it in under a minute.
+services:
+  - type: web
+    name: gps-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: NVIDIA_API_KEY
+        sync: false          # set in the dashboard; never committed
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3.5-lightning-30b-a3b
