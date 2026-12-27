@@ -123,6 +123,7 @@ other catalogue models answer `404 Function ... not found for account` even thou
 ```bash
 python -m demo.web.server --port 8000              # served: all four proposal sources
 python -m demo.web.export --out docs/index.html    # rebuild the single file
+python -m demo.web.deck --out docs/deck.html       # rebuild the stepped deck
 ```
 
 The page opens with what a stranger needs and nothing else: the desk's three numbers and
@@ -139,6 +140,17 @@ words, and a glossary at the foot of the page defines C1, C3, C4, C5 and what a 
 
 `docs/index.html` is that page as a single file — styles, script and both recorded runs
 inlined, no server, no key. A test rebuilds it and fails if the committed copy has drifted.
+
+## Presenting it
+
+`docs/deck.html` is the same run as a deck: one proposition per slide, each carrying its own
+figures. Arrow keys move, `n` jumps to the next refusal, `g` to the closing ledgers, `p`
+prints one slide per page for a handout. It is built from the same `build_runs()` as the page,
+so a slide cannot say something the run does not — a test rebuilds both and fails if either
+committed copy has drifted.
+
+The page suits a reader checking the numbers. The deck suits a person driving a room: the
+claim arrives one step at a time instead of being compressed to fit a silence.
 
 ## The desk
 
@@ -222,6 +234,7 @@ demo/
   web/               a stdlib server, one page, and the single-file build
 docs/
   index.html         the page with both recorded runs inside it
+  deck.html          the same run, one proposition per slide
   desk.png           the frame at the top of this file
 transcripts/         recorded runs, replayed without a key
 tests/               the checks above

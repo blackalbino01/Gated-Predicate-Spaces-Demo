@@ -119,21 +119,25 @@ PYEOF
 )
 
 echo
-echo "== the single file matches the code"
-built=$($PY - <<'PYEOF'
-import pathlib, tempfile
-from demo.web import export
+echo "== the published files match the code"
+for pair in export:index.html deck:deck.html; do
+    module=${pair%%:*}
+    file=${pair##*:}
+    built=$($PY - "$module" "$file" <<'PYEOF'
+import importlib, pathlib, sys, tempfile
 
+module = importlib.import_module(f"demo.web.{sys.argv[1]}")
 with tempfile.TemporaryDirectory() as tmp:
-    print(export.build(pathlib.Path(tmp) / "index.html").read_text())
+    print(module.build(pathlib.Path(tmp) / sys.argv[2]).read_text())
 PYEOF
 )
-if [ "$built" = "$(cat docs/index.html)" ]; then
-    state=current
-else
-    state="stale — run python -m demo.web.export --out docs/index.html"
-fi
-check "docs/index.html" current "$state"
+    if [ "$built" = "$(cat "docs/$file")" ]; then
+        state=current
+    else
+        state="stale — run python -m demo.web.${module} --out docs/${file}"
+    fi
+    check "docs/$file" current "$state"
+done
 
 echo
 echo "== the README quotes what the code produces"

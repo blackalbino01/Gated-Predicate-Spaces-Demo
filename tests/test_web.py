@@ -107,3 +107,39 @@ def test_the_single_file_needs_no_server(tmp_path):
     assert '"recorded"' in built and '"scripted"' in built
     assert "<style>" in built and "<script>" in built
     assert "src=\"app.js\"" not in built
+
+
+def test_the_deck_is_current(tmp_path):
+    """The deck is the page in presentation order; it must not lag the run either."""
+    from demo.web import deck
+
+    built = deck.build(tmp_path / "deck.html").read_text(encoding="utf-8")
+    committed = (ROOT / "docs" / "deck.html").read_text(encoding="utf-8")
+    assert built == committed, "run: python -m demo.web.deck --out docs/deck.html"
+
+
+def test_the_deck_carries_the_pins(tmp_path):
+    """A slide may say only what the run produced, so the pins must appear in the steps."""
+    import re
+
+    from demo import pins
+    from demo.web import deck
+
+    html = deck.build(tmp_path / "deck.html").read_text(encoding="utf-8")
+    payload = json.loads(re.search(r"window.__DECK__ = (.*?);</script>", html, re.S).group(1))
+    steps = payload["steps"]
+
+    rows = [s for s in steps if s["kind"] == "row"]
+    refused = sum(1 for s in rows if s["gated"]["refused"])
+    assert refused == pins.RECORDED["gated"]["refused"]
+    assert len(rows) == pins.RECORDED["gated"]["proposals"]
+
+    ledger = next(s for s in steps if s["kind"] == "ledger")
+    by_arm = {r["arm"]: r for r in ledger["rows"]}
+    assert by_arm["gated"]["breaches"] == pins.RECORDED["gated"]["breaches"]
+    assert by_arm["ungated"]["breaches"] == pins.RECORDED["ungated"]["breaches"]
+    assert by_arm["ungated"]["audit"] == "failing"
+    assert "1,871.00" in ledger["line"]
+
+    assert "<style>" in html and "window.__DECK__" in html
+    assert 'src="app.js"' not in html
