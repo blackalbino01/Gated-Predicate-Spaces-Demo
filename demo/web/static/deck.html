@@ -52,6 +52,7 @@
   }
   td { padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td .floor { color: var(--dim); font-size: 0.85em; }
 
   /* The work order is quoted as the agent receives it, numbering included,
      so the list must not add a second set of markers. */
@@ -181,7 +182,9 @@
         const tr = el("tr");
         tr.append(el("td", null, r.name));
         tr.append(el("td", "n", r.start));
-        tr.append(el("td", "mono", r.allowed));
+        const allowed = el("td", "mono", r.allowed);
+        if (r.floor) allowed.append(el("div", "floor", r.floor));
+        tr.append(allowed);
         tr.append(el("td", null, r.meaning));
         t.append(tr);
       });

@@ -156,8 +156,8 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
                 {
                     "name": axis,
                     "start": _money(start[i]),
-                    "allowed": f"{_money(bounds[axis][0])} – {_money(bounds[axis][1])}"
-                    + (f" · floor {_money(rules['reserve_floor'])}" if axis == "cash" else ""),
+                    "allowed": f"{_money(bounds[axis][0])} – {_money(bounds[axis][1])}",
+                    "floor": f"floor {_money(rules['reserve_floor'])}" if axis == "cash" else "",
                     "meaning": meaning.get(axis, ""),
                 }
                 for i, axis in enumerate(axes)
