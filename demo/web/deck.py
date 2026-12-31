@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -60,14 +61,22 @@ def _state(vector: list[float]) -> str:
     return f"cash {_money(vector[0])} · committed {_money(vector[1])} · unverified {_money(vector[2])}"
 
 
+BAND = re.compile(r"^M[12]: axis \d \((\w+)\)=(-?[\d.]+) outside \[(-?[\d.]+), (-?[\d.]+)\]$")
+
+
 def _plain(violation: str) -> str:
+    """The audit's line, as a clause that follows a colon."""
+    band = BAND.match(violation)
+    if band:
+        axis, value, low, high = band.group(1), *map(float, band.group(2, 3, 4))
+        if value > high:
+            return f"{axis} {_money(value)}, above a ceiling of {_money(high)}"
+        return f"{axis} {_money(value)}, below a floor of {_money(low)}"
     text = violation
     for prefix in ("M1: ", "M2: "):
         if text.startswith(prefix):
             text = text[len(prefix):]
-    return text.replace("axis 0 (cash)", "cash").replace("axis 1 (committed)", "committed").replace(
-        "axis 2 (unverified)", "unverified"
-    )
+    return "the " + text if text.startswith("point") else text
 
 
 def _row(turn: int, of: int, gated: dict[str, Any], ungated: dict[str, Any]) -> dict[str, Any]:
