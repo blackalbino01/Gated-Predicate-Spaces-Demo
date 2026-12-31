@@ -83,7 +83,8 @@
   .pair .u .verdict { color: var(--no); }
   .pair .u .verdict.clean { color: var(--yes); }
   .pair p { font-size: 1rem; }
-  .state { font-family: "DejaVu Sans Mono", monospace; font-size: 0.78rem; color: var(--dim); margin-top: 0.8rem; }
+  .state { font-family: "DejaVu Sans Mono", monospace; font-size: 0.82rem; color: var(--dim); margin-top: 0.8rem; }
+  .state .seg { white-space: nowrap; }
   .state b { color: var(--ink); font-weight: normal; }
 
   .claim { font-size: 2rem; line-height: 1.25; max-width: 30em; }
@@ -146,6 +147,17 @@
   };
   const note = (s, step) => {
     if (step.note) s.append(el("p", "small dim", step.note));
+  };
+  const state = (text) => {
+    const box = el("div", "state");
+    text.split(" \u00b7 ").forEach((part, i) => {
+      if (i) box.append(document.createTextNode(" \u00b7 "));
+      const cut = part.lastIndexOf(" ") + 1;
+      const seg = el("span", "seg", part.slice(0, cut));
+      seg.append(el("b", null, part.slice(cut)));
+      box.append(seg);
+    });
+    return box;
   };
   const money = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -222,18 +234,16 @@
       const g = el("div", "g");
       g.append(el("div", "verdict", step.gated.verdict));
       if (step.gated.line) g.append(el("p", null, step.gated.line));
-      const gs = el("div", "state");
-      gs.append(el("span", null, "desk: "));
-      gs.append(el("b", null, step.gated.state));
+      const gs = state(step.gated.state);
+      gs.prepend(el("span", "seg", "desk: "));
       g.append(gs);
 
       const u = el("div", "u");
       const uv = el("div", "verdict" + (step.ungated.clean ? " clean" : ""), step.ungated.verdict);
       u.append(uv);
       if (step.ungated.line) u.append(el("p", null, step.ungated.line));
-      const us = el("div", "state");
-      us.append(el("span", null, "desk: "));
-      us.append(el("b", null, step.ungated.state));
+      const us = state(step.ungated.state);
+      us.prepend(el("span", "seg", "desk: "));
       u.append(us);
 
       pair.append(g, u);
