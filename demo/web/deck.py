@@ -167,7 +167,7 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
             "kicker": "2 · the task",
             "title": "The work order, one tool call at a time",
             "items": session_module.WORK_ORDER.split("\n")[1:-1],
-            "note": "Six instructions with amounts. An agent given an empty objective does nothing, politely.",
+            "note": "Six instructions with amounts. An agent given an empty objective does nothing.",
         },
         {
             "kind": "arms",

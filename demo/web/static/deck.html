@@ -52,7 +52,9 @@
   td { padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
 
-  ol.order { margin: 0; padding-left: 1.4rem; }
+  /* The work order is quoted as the agent receives it, numbering included,
+     so the list must not add a second set of markers. */
+  ol.order { margin: 0; padding-left: 0; list-style: none; }
   ol.order li { margin-bottom: 0.35rem; }
 
   .tools { list-style: none; margin: 0; padding: 0; }
