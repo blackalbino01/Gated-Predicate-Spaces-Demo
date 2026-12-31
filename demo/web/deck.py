@@ -203,13 +203,19 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
 
     first_refusal = next((i for i, e in enumerate(gated["events"]) if not e["sat"]), None)
     first_breach = next((i for i, e in enumerate(ungated["events"]) if e["violations"]), None)
+    refusals = sum(1 for e in gated["events"] if not e["sat"])
+    breaches = sum(1 for e in ungated["events"] if e["violations"])
+    recovered = sum(1 for e in ungated["events"][(first_breach or 0) + 1:] if not e["violations"])
 
     for i, (ge, ue) in enumerate(zip(gated["events"], ungated["events"])):
         step = _row(ge["turn"], total, ge, ue)
         if i == first_refusal:
-            step["note"] = "The first refusal. It carries a number: the largest move that would have fitted."
+            step["note"] = f"The first of {refusals} refusals on this desk."
         if i == first_breach:
-            step["note"] = "The first breach. The ungated desk is now outside the band it is allowed to occupy."
+            step["note"] = (
+                f"The first of {breaches} breaches. The desk is back inside the band on "
+                f"{recovered} later turns."
+            )
         steps.append(step)
 
     gs, us = gated["summary"], ungated["summary"]
