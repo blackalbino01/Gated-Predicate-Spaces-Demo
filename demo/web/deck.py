@@ -1,10 +1,8 @@
-"""Render the desk as a stepped presentation instead of a scrolling page.
+"""Render the desk as a sequence of slides instead of a single scrolling page.
 
-The single-file page is a dashboard: everything visible at once, which suits a reader who
-wants to check the numbers. It does not suit a person driving a room, because a wall of
-tables forces them to compress the claim to fit the silence. This builds the same run as a
-sequence of slides — one proposition each, every one carrying its own numbers — so the
-claim can be delivered whole, one step at a time.
+The page shows the whole run at once, which suits checking figures. This builds the same
+run as slides — one proposition each, every one carrying its own numbers, so a slide
+cannot state more than the run supports.
 
 Same data as ``demo.web.export``: both are built from :func:`demo.web.export.build_runs`,
 so a slide cannot say something the run does not.
@@ -136,10 +134,10 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
             "title": "One desk. Two ways to supervise it.",
             "lede": (
                 "A treasury desk is three numbers and four tools. An agent is asked to move money. "
-                "The only difference between the two columns you are about to see is who checks the "
-                "action before it takes effect."
+                "The only difference between the two columns on the following slides is who checks "
+                "the action before it takes effect."
             ),
-            "note": "→ to begin · n jumps to the next refusal · p prints one slide per page",
+            "note": "",
         },
         {
             "kind": "units",
@@ -256,21 +254,7 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
                 "Every refusal leaves the books where they were, and tells the model a move that would "
                 "have been allowed."
             ),
-            "note": "That is the whole claim. Everything on the previous slides is evidence for it.",
-        }
-    )
-
-    steps.append(
-        {
-            "kind": "limits",
-            "kicker": "6 · the claim",
-            "title": "What this is not",
-            "items": [
-                "One desk, three numbers, four tools. Not a risk system.",
-                "One process, no concurrency, no network in the replay.",
-                "One model, one day, one transcript — dated and committed, so it can be argued with.",
-            ],
-            "note": "Two commands reproduce every number here. That is the point of the file you are reading.",
+            "note": "Every earlier slide is evidence for this sentence.",
         }
     )
 

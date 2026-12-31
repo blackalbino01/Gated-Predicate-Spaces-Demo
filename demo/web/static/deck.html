@@ -141,6 +141,9 @@
     if (text !== undefined) n.textContent = text;
     return n;
   };
+  const note = (s, step) => {
+    if (step.note) s.append(el("p", "small dim", step.note));
+  };
   const money = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   function build(step) {
@@ -151,7 +154,7 @@
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h1", null, step.title));
       s.append(el("p", "lede", step.lede));
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "units") {
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h2", null, step.title));
@@ -168,7 +171,7 @@
         t.append(tr);
       });
       s.append(t);
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "tools") {
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h2", null, step.title));
@@ -180,14 +183,14 @@
         ul.append(li);
       });
       s.append(ul);
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "order") {
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h2", null, step.title));
       const ol = el("ol", "order");
       step.items.forEach((it) => ol.append(el("li", null, it)));
       s.append(ol);
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "arms") {
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h2", null, step.title));
@@ -200,12 +203,12 @@
       step.ungated.forEach((line) => u.append(el("p", null, line)));
       grid.append(g, u);
       s.append(grid);
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "run") {
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h2", null, step.title));
       step.lines.forEach((line) => s.append(el("p", null, line)));
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "row") {
       const head = el("div", "rowhead");
       head.append(el("span", "turn", "proposal " + step.turn + " of " + step.of));
@@ -232,7 +235,7 @@
 
       pair.append(g, u);
       s.append(pair);
-      if (step.note) s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "ledger") {
       s.append(el("div", "kicker", step.kicker));
       s.append(el("h2", null, step.title));
@@ -253,19 +256,14 @@
       });
       s.append(t);
       s.append(el("p", null, step.line));
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     } else if (step.kind === "claim") {
       s.append(el("div", "kicker", step.kicker));
       const p = el("p", "claim");
       p.append(el("span", "k", step.highlight));
       p.append(document.createTextNode(step.rest));
       s.append(p);
-      s.append(el("p", "small dim", step.note));
-    } else if (step.kind === "limits") {
-      s.append(el("div", "kicker", step.kicker));
-      s.append(el("h2", null, step.title));
-      step.items.forEach((it) => s.append(el("p", null, it)));
-      s.append(el("p", "small dim", step.note));
+      note(s, step);
     }
     return s;
   }
@@ -280,7 +278,8 @@
   function show(i) {
     at = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, j) => s.classList.toggle("on", j === at));
-    count.textContent = (at + 1) + " / " + slides.length;
+    // Proposal slides state their own ordinal, so the bar stays quiet there.
+    count.textContent = slides[at].dataset.kind === "row" ? "" : (at + 1) + " / " + slides.length;
     history.replaceState(null, "", "#" + at);
   }
   function nextRefusal() {
