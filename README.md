@@ -38,7 +38,9 @@ pip install "gated-predicate-spaces @ git+https://github.com/blackalbino01/Gated
 python -m demo
 ```
 
-`docs/index.html` is the page with both recorded runs inlined: one file, no server, no key.
+The page is published at <https://blackalbino01.github.io/Gated-Predicate-Spaces-Demo/>,
+with the deck at <https://blackalbino01.github.io/Gated-Predicate-Spaces-Demo/deck.html>.
+Both are the committed `docs/` files: one file each, no server, no key.
 
 ## The work order
 
