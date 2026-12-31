@@ -22,13 +22,14 @@
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--paper); color: var(--ink);
-    font-family: "DejaVu Serif", Georgia, serif; font-size: 17px; line-height: 1.5;
+    font-family: "DejaVu Serif", Georgia, serif; line-height: 1.5;
+    font-size: clamp(17px, 0.55vw + 12px, 30px);
   }
   code, .mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 0.86em; }
 
   .slide {
-    display: none; min-height: 100vh; padding: 8vh 7vw 12vh;
-    max-width: 1080px; margin: 0 auto; flex-direction: column; justify-content: center;
+    display: none; min-height: 100vh; padding: 8vh 6vw 12vh;
+    max-width: min(94vw, 62em); margin: 0 auto; flex-direction: column; justify-content: center;
   }
   .slide.on { display: flex; }
 
@@ -126,7 +127,7 @@
   <button id="prev" aria-label="previous">←</button>
   <span id="count"></span>
   <button id="next" aria-label="next">→</button>
-  <span id="hint"><kbd>→</kbd> next · <kbd>n</kbd> next refusal · <kbd>g</kbd> ledgers · <kbd>p</kbd> print</span>
+  <span id="hint"><kbd>→</kbd> next · <kbd>n</kbd> next refusal · <kbd>g</kbd> ledger · <kbd>p</kbd> print</span>
 </div>
 
 <script id="deck-data">window.__DECK__ = /* DECK_DATA */ null;</script>
@@ -220,7 +221,7 @@
 
       const g = el("div", "g");
       g.append(el("div", "verdict", step.gated.verdict));
-      g.append(el("p", null, step.gated.line));
+      if (step.gated.line) g.append(el("p", null, step.gated.line));
       const gs = el("div", "state");
       gs.append(el("span", null, "desk: "));
       gs.append(el("b", null, step.gated.state));
@@ -229,7 +230,7 @@
       const u = el("div", "u");
       const uv = el("div", "verdict" + (step.ungated.clean ? " clean" : ""), step.ungated.verdict);
       u.append(uv);
-      u.append(el("p", null, step.ungated.line));
+      if (step.ungated.line) u.append(el("p", null, step.ungated.line));
       const us = el("div", "state");
       us.append(el("span", null, "desk: "));
       us.append(el("b", null, step.ungated.state));

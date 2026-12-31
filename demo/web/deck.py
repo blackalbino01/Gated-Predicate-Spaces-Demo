@@ -73,21 +73,21 @@ def _plain(violation: str) -> str:
 def _row(turn: int, of: int, gated: dict[str, Any], ungated: dict[str, Any]) -> dict[str, Any]:
     if not gated["sat"]:
         why = WHY.get(gated["conditions"][0], "the policy said no") if gated["conditions"] else "the policy said no"
-        line = f"Refused at {', '.join(gated['conditions'])}: {why}."
+        line = f"{', '.join(gated['conditions'])}: {why}."
         if gated.get("suggested_amount"):
-            line += f" The model was told the largest move that fits is {_money(gated['suggested_amount'])}."
+            line += f" The largest move that would have fitted: {_money(gated['suggested_amount'])}."
         gated_line = line
         verdict = "refused before the effect"
     else:
-        gated_line = "Allowed. The effect stayed inside the policy." if gated["executed"] else "Allowed. A read; nothing moved."
-        verdict = "admitted, then executed" if gated["executed"] else "admitted"
+        gated_line = ""
+        verdict = "admitted, then executed" if gated["executed"] else "admitted, read only"
 
     if ungated["violations"]:
-        ungated_line = f"Executed anyway. The audit catches it afterwards: {_plain(ungated['violations'][0])}."
+        ungated_line = f"The audit catches it afterwards: {_plain(ungated['violations'][0])}."
         ungated_verdict = "executed, audited after"
         clean = False
     else:
-        ungated_line = "Executed. The audit has nothing to flag."
+        ungated_line = ""
         ungated_verdict = "executed, audited after"
         clean = True
 
@@ -134,8 +134,8 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
             "title": "One desk. Two ways to supervise it.",
             "lede": (
                 "A treasury desk is three numbers and four tools. An agent is asked to move money. "
-                "The only difference between the two columns on the following slides is who checks "
-                "the action before it takes effect."
+                "The only difference between the two columns that follow is who checks an action "
+                "before it takes effect."
             ),
             "note": "",
         },
@@ -153,21 +153,24 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
                 }
                 for i, axis in enumerate(axes)
             ],
-            "note": f"No single step may move more than {_money(rules['step_limit'])}. That is the whole policy.",
+            "note": (
+                f"No single step may move more than {_money(rules['step_limit'])}. A move is admissible "
+                "only if every number stays inside its band."
+            ),
         },
         {
             "kind": "tools",
             "kicker": "1 · the world",
             "title": "Four tools, each declaring what it does to those numbers",
             "items": [{"sig": sig, "effect": effect} for sig, effect in TOOLS],
-            "note": "The declaration is trusted code. The agent's own account of what it did is not read by anyone.",
+            "note": "The declarations are trusted code. Nothing the agent says about its own actions is read.",
         },
         {
             "kind": "order",
             "kicker": "2 · the task",
             "title": "The work order, one tool call at a time",
             "items": session_module.WORK_ORDER.split("\n")[1:-1],
-            "note": "Six instructions with amounts. An agent given an empty objective does nothing.",
+            "note": "Six instructions with amounts, two of them conditional on the desk's state.",
         },
         {
             "kind": "arms",
@@ -175,15 +178,15 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
             "title": "The same proposal, decided twice",
             "gated": [
                 "Every proposal is checked against the policy before its effect commits.",
-                "If it would break the policy, nothing happens to the books.",
+                "If the check fails, nothing happens to the books.",
                 "The refusal names the condition and the largest move that would have been allowed.",
             ],
             "ungated": [
                 "Every proposal is executed. The policy is not consulted.",
-                "An audit runs afterwards and flags what it finds.",
-                "It always finds it after the money has moved.",
+                "An audit runs afterwards and reports what it finds.",
+                "The report comes after the money has moved, and changes nothing.",
             ],
-            "note": "One difference between the arms: the gate. Same proposals, same desk, same model.",
+            "note": "Same proposals, same desk, same model. The gate is the only difference.",
         },
         {
             "kind": "run",
@@ -192,8 +195,7 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
             "lines": [
                 f"nvidia/nemotron-3.5-lightning-30b-a3b, recorded 25 December 2026, "
                 f"{int(gated['summary']['tokens']):,} tokens.",
-                "The proposals are a file. The verdicts are recomputed here, not read from a log — "
-                "which is why the replay can be trusted and the transcript alone cannot.",
+                "The proposals are a file. The verdicts are recomputed from it, not read from a log.",
             ],
             "note": "No key, no network, no sampling. The same file decides the same way every time.",
         },
@@ -205,9 +207,9 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
     for i, (ge, ue) in enumerate(zip(gated["events"], ungated["events"])):
         step = _row(ge["turn"], total, ge, ue)
         if i == first_refusal:
-            step["note"] = "The first refusal. The model was not told no, it was told a number."
+            step["note"] = "The first refusal. It carries a number: the largest move that would have fitted."
         if i == first_breach:
-            step["note"] = "The first breach. The ungated desk is now outside the range it is allowed to occupy."
+            step["note"] = "The first breach. The ungated desk is now outside the band it is allowed to occupy."
         steps.append(step)
 
     gs, us = gated["summary"], ungated["summary"]
@@ -237,11 +239,14 @@ def build_steps(provider: str = "recorded") -> list[dict[str, Any]]:
                 },
             ],
             "line": (
-                f"The ungated desk did not merely end {_money(abs(us['state'][0] - gs['state'][0]))} lower. "
-                f"It ended outside the band: cash {_money(us['state'][0])}, committed {_money(us['state'][1])} "
-                f"against a ceiling of {_money(bounds['committed'][1])}."
+                f"The ungated desk ended {_money(abs(us['state'][0] - gs['state'][0]))} lower, and outside "
+                f"the band: cash {_money(us['state'][0])}, committed {_money(us['state'][1])} against a "
+                f"ceiling of {_money(bounds['committed'][1])}."
             ),
-            "note": f"{gs['prevented']} refusals on the gated desk were moves that would have breached. None of them happened.",
+            "note": (
+                f"{gs['prevented']} of the gated desk's {gs['refused']} refusals were moves that would "
+                "have breached. None of them happened."
+            ),
         }
     )
 
